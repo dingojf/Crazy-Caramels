@@ -31,11 +31,19 @@ button{border:0;border-radius:11px;padding:15px 20px;font-size:18px;font-weight:
 <body>
 <header><h1>Business Manager</h1><a class="back" href="./">Back to Orders</a></header>
 <main>
-<p>View your business earnings and remaining stock.</p>
+<p>All your sales, item counts, and stock in one place.</p>
+<h2>Items sold</h2>
+<section class="stats" aria-label="Items sold">
+<div class="card"><small>Regular caramels sold · $1 each</small><strong id="soldSingle">0</strong><small>Sales: <b id="singleSales">$0.00</b></small></div>
+<div class="card"><small>Peppermint caramels sold · $1 each</small><strong id="soldMint">0</strong><small>Sales: <b id="mintSales">$0.00</b></small></div>
+<div class="card"><small>Gift bags sold · $6 each</small><strong id="soldBag">0</strong><small>Sales: <b id="bagSales">$0.00</b></small></div>
+</section>
+<h2>Money</h2>
 <section class="stats" aria-label="Business earnings">
-<div class="card"><small>Total earnings (including donations)</small><strong id="earnings">$0.00</strong></div>
+<div class="card"><small>Total money earned (including donations)</small><strong id="earnings">$0.00</strong></div>
 <div class="card"><small>Product sales</small><strong id="sales">$0.00</strong></div>
 <div class="card"><small>Donations</small><strong id="donations">$0.00</strong></div>
+<div class="card"><small>Profit</small><strong>Not set</strong><small>Add your making costs later to calculate profit.</small></div>
 <div class="card"><small>Total orders</small><strong id="orderCount">0</strong></div>
 </section>
 <h2>Stock remaining</h2>
@@ -65,6 +73,12 @@ async function refresh(){
  const totals={single:0,bag:0,mint:0},rows=data||[];
  let sales=0,donations=0;
  rows.forEach(o=>{const i=o.items||{};totals.single+=Number(i.single)||0;totals.bag+=Number(i.bag)||0;totals.mint+=Number(i.mint)||0;sales+=(Number(i.single)||0)+(Number(i.mint)||0)+(Number(i.bag)||0)*6;donations+=Number(i.donation)||0});
+ document.getElementById("soldSingle").textContent=String(totals.single);
+ document.getElementById("soldMint").textContent=String(totals.mint);
+ document.getElementById("soldBag").textContent=String(totals.bag);
+ document.getElementById("singleSales").textContent=money(totals.single);
+ document.getElementById("mintSales").textContent=money(totals.mint);
+ document.getElementById("bagSales").textContent=money(totals.bag*6);
  document.getElementById("earnings").textContent=money(sales+donations);
  document.getElementById("sales").textContent=money(sales);
  document.getElementById("donations").textContent=money(donations);
