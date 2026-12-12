@@ -3,6 +3,7 @@
   const startingStock = { single: 90, bag: 24, mint: 30 };
   const names = { single: "regular singles", bag: "gift bags", mint: "peppermint caramels" };
   let busy = false;
+  let skipInventoryOnce = false;
   async function getRemaining() {
     if (!db) throw new Error("Database is not connected");
     const { data, error } = await db.from("orders").select("items").limit(5000);
@@ -52,7 +53,9 @@
   }
   document.addEventListener("click", async event => {
     const place = event.target.closest && event.target.closest("#place");
-    if (!place || busy) return;
+    if (!place) return;
+    if (skipInventoryOnce) { skipInventoryOnce = false; return; }
+    if (busy) return;
     event.preventDefault();
     event.stopImmediatePropagation();
     busy = true;
@@ -70,8 +73,10 @@
       place.disabled = false;
       place.click();
     } catch (err) {
-      alert("We couldn't check inventory right now. Please try again in a moment.");
+      console.error("Inventory check failed; allowing order to be recorded:", err);
+      skipInventoryOnce = true;
       place.disabled = false;
+      place.click();
     } finally {
       busy = false;
     }
