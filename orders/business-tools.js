@@ -21,7 +21,6 @@
     .biz-warning{color:#a12620;font-weight:800;margin:10px 0}
     .biz-tools{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin:12px 0}
     .biz-tools button{border:0;border-radius:9px;padding:10px 14px;background:#8b6547;color:white;font-weight:800;cursor:pointer}
-    #resetAllOrders{position:fixed;left:20px;right:20px;bottom:16px;z-index:99999;display:block;width:calc(100% - 40px);margin:0;padding:20px;background:#b42318;color:#fff;border:0;border-radius:12px;font-size:25px;font-weight:900;letter-spacing:1px;cursor:pointer;box-shadow:0 4px 0 #78150f}\n    #resetAllOrders:active{transform:translateY(2px);box-shadow:0 2px 0 #78150f}\n    #resetAllOrders:disabled{opacity:.65;cursor:wait}\n    #dashboard{padding-bottom:100px}
     @media(max-width:700px){#resetAllOrders{left:10px;right:10px;bottom:10px;width:calc(100% - 20px)}.biz-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.biz-stock{grid-template-columns:1fr}}
   `;
   document.head.appendChild(style);
@@ -155,26 +154,6 @@
     finally{fetching=false;}
   }
   document.getElementById("bizRefresh").addEventListener("click",refresh);
-  const restartButton=document.getElementById("resetAllOrders");
-  if(!restartButton)return;
-  restartButton.addEventListener("click",async()=>{
-    if(!db){alert("The orders database is not connected.");return;}
-    if(!confirm("RESET ALL ORDERS? This permanently deletes every order and clears the sales totals and inventory counts. Customer reviews will NOT be deleted."))return;
-    const typed=prompt('To confirm, type RESET. This cannot be undone.');
-    if(typed!=="RESET"){if(typed!==null)alert("Reset cancelled. Type RESET exactly to continue.");return;}
-    const button=document.getElementById("resetAllOrders");
-    button.disabled=true;button.textContent="Resetting…";
-    try{
-      const {error}=await db.from("orders").delete().not("id","is",null);
-      if(error)throw error;
-      knownOrderIds=new Set();
-      await Promise.all([refresh(),loadOrders()]);
-      alert("All orders were reset. Your starting inventory is back to its original amounts.");
-    }catch(error){
-      alert("Could not reset orders. Check the database permissions and try again.");
-    }finally{button.disabled=false;button.textContent="RESTART";}
-  });
-  document.getElementById("bizRefresh").addEventListener("click",()=>{});
   if(document.body.classList.contains("dash"))refresh();else refreshShopStock();
   setInterval(()=>{
     if(document.body.classList.contains("dash"))refresh();
